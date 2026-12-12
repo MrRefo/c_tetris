@@ -1,34 +1,53 @@
-#include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include "terminal.h"
 #include "tetris.h"
+#include "terminal.h"
 #include "game.h"
+#include "render.h"
+#define TICK_MS 16
+#define DROP_MS 500
 
-int main(void) {
+static long timespec_diff_ms(struct timespec *a, struct timespec *b)
+{
+    long sec_diff = a->tv_sec - b->tv_sec;
+    long nsec_diff = a->tv_nsec - b->tv_nsec;
+    return sec_diff * 1000 + nsec_diff / 1000000;
+}
+static void handle_key(game_t *g, int key)
+{
+    switch (key) {
+        case 'a': game_try_move(g, -1, 0, 0); break;
+        case 'd': game_try_move(g, 1, 0, 0); break;
+        case 's': game_try_move(g, 0, 1, 0); break;
+        case 'w': game_try_move(g, 0, 0, 1); break;
+        case ' ': game_hard_drop(g); break;
+        default: break;
+    }
+}
+int main(void)
+{
+    game_t g;
+    struct timespec now, last_tick;
+    int running = 1;
+    srand((unsigned int)time(NULL));
     terminal_enable_raw_mode();
-    struct timespec ts = {0, 10000000};
-    game_t game;
-    game_init(&game);
-
-    while (1) {
+    game_init(&g);
+    clock_gettime(CLOCK_MONOTONIC, &last_tick);
+    while (running) {
         int key = terminal_read_key();
-        if (key != -1) {
-            if (key == 'q') {
-                break;
-            }
-            else if (key == 'a') {
-                game_try_move(&game, -1, 0, 0);
-                printf("x: %d, y: %d", game.current.x, game.current.y);
-            }
-            else if (key == 'd') {
-                game_try_move(&game, 1, 0, 0);
-                printf("x: %d, y: %d", game.current.x, game.current.y);
-            }
+        if (key == 'q')
+            running = 0;
+        else if (key != -1 && !g.game_over)
+            handle_key(&g, key);
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        if (!g.game_over && timespec_diff_ms(&now, &last_tick) >= DROP_MS) {
+            game_tick(&g);
+            last_tick = now;
         }
-        nanosleep(&ts, NULL);
+        render_draw(&g);
+        struct timespec sleep_time = { 0, TICK_MS * 1000000L };
+        nanosleep(&sleep_time, NULL);
     }
     terminal_disable_raw_mode();
-    printf("Exiting...\n");
     return 0;
 }
