@@ -4,6 +4,14 @@
 #include "piece.h"
 #include "tetris.h"
 
+static void compute_ghost_y(game_t *g) {
+    int initial_y = g->current.y;
+    while (!field_check_collision(g, &g->current)) {
+        g->current.y += 1;
+    }
+    g->ghost_y = g->current.y - 1;
+    g->current.y = initial_y;
+}
 
 static void spawn_random_piece(game_t *g) {
     int type = rand() % PIECE_TYPES;
@@ -19,6 +27,7 @@ void game_init(game_t *g) {
     spawn_random_piece(g);
     spawn_random_piece(g);
     g->hold.type = -1; // type = -1 значит, что hold пустой
+    compute_ghost_y(g);
 }
 
 int field_check_collision(game_t *g, piece_t *p) {
@@ -36,15 +45,6 @@ int field_check_collision(game_t *g, piece_t *p) {
         }
     }
     return 0;
-}
-
-static void compute_ghost_y(game_t *g) {
-    int initial_y = g->current.y;
-    while (!field_check_collision(g, &g->current)) {
-        g->current.y += 1;
-    }
-    g->ghost_y = g->current.y - 1;
-    g->current.y = initial_y;
 }
 
 int game_try_move(game_t *g, int dx, int dy, int drotation) {
@@ -75,6 +75,7 @@ void game_try_hold(game_t *g) {
         g->hold = temp;
         g->can_hold = 0;
     }
+    compute_ghost_y(g);
 }
 
 
@@ -137,13 +138,13 @@ static void lock_and_spawn_next(game_t *g)
     spawn_random_piece(g);
     if (field_check_collision(g, &g->current))
         g->game_over = 1;
+    compute_ghost_y(g);
 }
 
 void game_tick(game_t *g) {
     if (g->game_over) return;
     if (!game_try_move(g, 0, 1, 0)) {
         lock_and_spawn_next(g);
-        compute_ghost_y(g);
     }
 }
 

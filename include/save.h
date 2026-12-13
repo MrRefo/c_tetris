@@ -3,6 +3,6 @@
 #include "tetris.h"
 
 void save_score(game_t *g);
-int load_score();
+long load_score();
 
 #endif //C_TETRIS_SAVE_H

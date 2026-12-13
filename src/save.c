@@ -10,12 +10,13 @@ void save_score(game_t *g) {
     fclose(f);
 }
 
-int load_score() {
+long load_score() {
     FILE *f;
     f = fopen("score", "r");
     if (!f) return 0;
     long sc;
     if (fscanf(f, "%ld", &sc) != 1) {
+        fclose(f);
         return 0;
     }
     fclose(f);

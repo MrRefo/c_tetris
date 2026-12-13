@@ -40,7 +40,7 @@ static void draw_next_and_hold(game_t *g, int y) {
         else if (y == PIECE_SIZE + 1) {
             printf("    Hold:");
         }
-        else if (PIECE_SIZE + 2 <= y && y < PIECE_SIZE * 2 + 2) {
+        else if (g->hold.type != -1 && PIECE_SIZE + 2 <= y && y < PIECE_SIZE * 2 + 2) {
             printf("    ");
             for (int x = 0; x < PIECE_SIZE; x++) {
                 printf(piece_get_cell(g->hold.type, g->hold.rotation, x, y-PIECE_SIZE-2) ? "[]" : "  ");
@@ -69,7 +69,7 @@ void render_draw(game_t *g)
                 printf("::");
             }
             else {
-                printf(grid[y][x] ? "[]" : "  ");
+                printf("[]");
             }
         }
         printf("|");

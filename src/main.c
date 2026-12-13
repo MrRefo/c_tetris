@@ -6,6 +6,10 @@
 #include "render.h"
 #include "save.h"
 #define TICK_MS 16
+#define BASE_INTERVAL 500
+#define MIN_INTERVAL 100
+#define SCORE_TO_NEW_LEVEL 500
+#define LEVEL_ACCELERATION 50
 
 static long timespec_diff_ms(struct timespec *a, struct timespec *b)
 {
@@ -35,7 +39,7 @@ int main(void)
     game_init(&g);
     g.high_score = load_score();
     clock_gettime(CLOCK_MONOTONIC, &last_tick);
-    int drop_interval = 500;
+    int drop_interval = BASE_INTERVAL;
 
     while (running) {
         int key = terminal_read_key();
@@ -47,10 +51,10 @@ int main(void)
         if (!g.game_over && timespec_diff_ms(&now, &last_tick) >= drop_interval) {
             game_tick(&g);
             last_tick = now;
-            long level = g.score / 500;
-            drop_interval -= level * 50;
-            if (drop_interval < 100) {
-                drop_interval = 100;
+            long level = g.score / SCORE_TO_NEW_LEVEL;
+            drop_interval = BASE_INTERVAL - level * LEVEL_ACCELERATION;
+            if (drop_interval < MIN_INTERVAL) {
+                drop_interval = MIN_INTERVAL;
             }
         }
         render_draw(&g);
