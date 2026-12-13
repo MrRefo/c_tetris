@@ -9,5 +9,6 @@ void field_lock_piece(game_t *g);
 int field_clear_lines(game_t *g);
 void game_tick(game_t *g);
 void game_hard_drop(game_t *g);
+void game_try_hold(game_t *g);
 
 #endif //C_TETRIS_GAME_H

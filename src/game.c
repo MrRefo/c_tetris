@@ -7,7 +7,8 @@
 
 static void spawn_random_piece(game_t *g) {
     int type = rand() % PIECE_TYPES;
-    piece_spawn(&g->current, type);
+    g->current = g->next;
+    piece_spawn(&g->next, type);
 }
 
 void game_init(game_t *g) {
@@ -15,6 +16,8 @@ void game_init(game_t *g) {
     g->score = 0;
     g->game_over = 0;
     spawn_random_piece(g);
+    spawn_random_piece(g);
+    g->hold.type = -1; // type = -1 значит, что hold пустой
 }
 
 int field_check_collision(game_t *g, piece_t *p) {
@@ -47,6 +50,24 @@ int game_try_move(game_t *g, int dx, int dy, int drotation) {
     return 1;
 }
 
+void game_try_hold(game_t *g) {
+    if (g->can_hold) {
+        piece_t temp;
+        temp = g->current;
+        if (g->hold.type == -1) {  // -1 если hold пустой
+            spawn_random_piece(g);
+        }
+        else {
+            g->current = g->hold;
+        }
+        // piece_spawn чтобы сбросить состояние перед сохранением
+        piece_spawn(&g->current, g->current.type);
+        g->hold = g->current;
+        g->can_hold = 0;
+    }
+}
+
+
 void field_lock_piece(game_t *g)
 {
     piece_t *p = &g->current;
@@ -61,6 +82,7 @@ void field_lock_piece(game_t *g)
                 g->cells[fy][fx] = p->type + 1;
         }
     }
+    g->can_hold = 1;
 }
 static int row_is_full(game_t *g, int row)
 {
@@ -107,12 +129,22 @@ static void lock_and_spawn_next(game_t *g)
         g->game_over = 1;
 }
 
+static void compute_ghost_y(game_t *g) {
+    int initial_y = g->current.y;
+    while (!field_check_collision(g, &g->current)) {
+        g->current.y += 1;
+    }
+    g->ghost_y = g->current.y - 1;
+    g->current.y = initial_y;
+}
+
 void game_tick(game_t *g)
 {
     if (g->game_over)
         return;
     if (!game_try_move(g, 0, 1, 0))
         lock_and_spawn_next(g);
+    compute_ghost_y(g);
 }
 
 void game_hard_drop(game_t *g)

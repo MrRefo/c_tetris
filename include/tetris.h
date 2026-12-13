@@ -16,10 +16,14 @@ typedef struct {
 } piece_t;
 
 typedef struct {
+    long score;
     int cells[FIELD_HEIGHT][FIELD_WIDTH]; /* 0 - пусто, >0 - тип фигуры + 1 */
     piece_t current;
-    long score;
+    piece_t next;
+    piece_t hold;
     int game_over;
+    int can_hold;
+    int ghost_y;
 } game_t;
 
 #endif

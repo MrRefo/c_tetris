@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include "render.h"
 #include "piece.h"
+
+// 0 - пусто, >0 - тип фигуры, -1 - проекция
 static void build_display_grid(game_t *g, int grid[FIELD_HEIGHT][FIELD_WIDTH])
 {
     int x, y;
@@ -14,11 +16,39 @@ static void build_display_grid(game_t *g, int grid[FIELD_HEIGHT][FIELD_WIDTH])
                 continue;
             int fx = p->x + x;
             int fy = p->y + y;
+            int gy = g->ghost_y + y;
             if (fx >= 0 && fx < FIELD_WIDTH && fy >= 0 && fy < FIELD_HEIGHT)
                 grid[fy][fx] = p->type + 1;
+            if (fx >= 0 && fx < FIELD_WIDTH && gy >= 0 && gy < FIELD_HEIGHT)
+                grid[gy][fx] = -1;
         }
     }
 }
+
+static void draw_next_and_hold(game_t *g, int y) {
+    // защита от сломанной отрисовки, если сбоку не хватает места, чтобы отрисовать следующую и удержанную фигуры
+    if (PIECE_SIZE * 2 + 2 <= FIELD_HEIGHT) {
+        if (y == 0) {
+            printf("    Next:");
+        }
+        else if (1 <= y && y < PIECE_SIZE + 1) {
+            printf("    ");
+            for (int x = 0; x < PIECE_SIZE; x++) {
+                printf(piece_get_cell(g->next.type, g->next.rotation, x, y-1) ? "[]" : "  ");
+            }
+        }
+        else if (y == PIECE_SIZE + 1) {
+            printf("    Hold:");
+        }
+        else if (PIECE_SIZE + 2 <= y && y < PIECE_SIZE * 2 + 2) {
+            printf("    ");
+            for (int x = 0; x < PIECE_SIZE; x++) {
+                printf(piece_get_cell(g->hold.type, g->hold.rotation, x, y-PIECE_SIZE-2) ? "[]" : "  ");
+            }
+        }
+    }
+}
+
 void render_draw(game_t *g)
 {
     int grid[FIELD_HEIGHT][FIELD_WIDTH];
@@ -31,9 +61,20 @@ void render_draw(game_t *g)
     printf("+\r\n");
     for (y = 0; y < FIELD_HEIGHT; y++) {
         printf("|");
-        for (x = 0; x < FIELD_WIDTH; x++)
-             printf(grid[y][x] ? "[]" : " ");
-        printf("|\r\n");
+        for (x = 0; x < FIELD_WIDTH; x++) {
+            if (grid[y][x] == 0) {
+                printf("  ");
+            }
+            else if (grid[y][x] == -1) {
+                printf("::");
+            }
+            else {
+                printf(grid[y][x] ? "[]" : "  ");
+            }
+        }
+        printf("|");
+        draw_next_and_hold(g, y);
+        printf("\r\n");
     }
     printf("+");
     for (x = 0; x < FIELD_WIDTH; x++) printf("--");
