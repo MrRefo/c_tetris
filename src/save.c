@@ -4,7 +4,7 @@
 
 void save_score(game_t *g) {
     FILE *f;
-    fopen_s(&f, "score", "w");
+    f = fopen("score", "w");
     if (!f) return;
     fprintf(f, "%ld", g->score);
     fclose(f);
