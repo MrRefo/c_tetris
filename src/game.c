@@ -15,6 +15,7 @@ void game_init(game_t *g) {
     field_init(g);
     g->score = 0;
     g->game_over = 0;
+    g->can_hold = 1;
     spawn_random_piece(g);
     spawn_random_piece(g);
     g->hold.type = -1; // type = -1 значит, что hold пустой
@@ -62,16 +63,15 @@ int game_try_move(game_t *g, int dx, int dy, int drotation) {
 
 void game_try_hold(game_t *g) {
     if (g->can_hold) {
-        piece_t temp;
-        temp = g->current;
+        // piece_spawn чтобы сбросить состояние перед сохранением
+        piece_spawn(&g->current, g->current.type);
+        piece_t temp = g->current;
         if (g->hold.type == -1) {  // -1 если hold пустой
             spawn_random_piece(g);
         }
         else {
             g->current = g->hold;
         }
-        // piece_spawn чтобы сбросить состояние перед сохранением
-        piece_spawn(&g->current, g->current.type);
         g->hold = temp;
         g->can_hold = 0;
     }
@@ -139,12 +139,12 @@ static void lock_and_spawn_next(game_t *g)
         g->game_over = 1;
 }
 
-void game_tick(game_t *g)
-{
-    if (g->game_over)
-        return;
-    if (!game_try_move(g, 0, 1, 0))
+void game_tick(game_t *g) {
+    if (g->game_over) return;
+    if (!game_try_move(g, 0, 1, 0)) {
         lock_and_spawn_next(g);
+        compute_ghost_y(g);
+    }
 }
 
 void game_hard_drop(game_t *g)
