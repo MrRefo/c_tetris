@@ -55,7 +55,7 @@ void render_draw(game_t *g)
     int x, y;
     build_display_grid(g, grid);
     printf("\x1b[H\x1b[2J");
-    printf("Score: %ld High score:%ld\r\n", g->score, g->high_score);
+    printf("Score: %ld     Highscore: %ld\r\n", g->score, g->high_score);
     printf("+");
     for (x = 0; x < FIELD_WIDTH; x++) printf("--");
     printf("+\r\n");
@@ -81,6 +81,6 @@ void render_draw(game_t *g)
     printf("+\r\n");
     if (g->game_over)
         printf("GAME OVER\r\n");
-    printf("a/d - move, w - rotate, s - soft drop, space - hard drop, q - quit\r\n");
+    printf("a/d - move, w - rotate, s - soft drop, space - hard drop, q - quit, e - hold\r\n");
     fflush(stdout);
 }
