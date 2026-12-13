@@ -37,6 +37,15 @@ int field_check_collision(game_t *g, piece_t *p) {
     return 0;
 }
 
+static void compute_ghost_y(game_t *g) {
+    int initial_y = g->current.y;
+    while (!field_check_collision(g, &g->current)) {
+        g->current.y += 1;
+    }
+    g->ghost_y = g->current.y - 1;
+    g->current.y = initial_y;
+}
+
 int game_try_move(game_t *g, int dx, int dy, int drotation) {
     piece_t backup = g->current;
     g->current.x += dx;
@@ -47,6 +56,7 @@ int game_try_move(game_t *g, int dx, int dy, int drotation) {
         g->current = backup;
         return 0;
     }
+    compute_ghost_y(g);
     return 1;
 }
 
@@ -62,7 +72,7 @@ void game_try_hold(game_t *g) {
         }
         // piece_spawn чтобы сбросить состояние перед сохранением
         piece_spawn(&g->current, g->current.type);
-        g->hold = g->current;
+        g->hold = temp;
         g->can_hold = 0;
     }
 }
@@ -129,22 +139,12 @@ static void lock_and_spawn_next(game_t *g)
         g->game_over = 1;
 }
 
-static void compute_ghost_y(game_t *g) {
-    int initial_y = g->current.y;
-    while (!field_check_collision(g, &g->current)) {
-        g->current.y += 1;
-    }
-    g->ghost_y = g->current.y - 1;
-    g->current.y = initial_y;
-}
-
 void game_tick(game_t *g)
 {
     if (g->game_over)
         return;
     if (!game_try_move(g, 0, 1, 0))
         lock_and_spawn_next(g);
-    compute_ghost_y(g);
 }
 
 void game_hard_drop(game_t *g)

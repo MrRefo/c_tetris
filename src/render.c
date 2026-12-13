@@ -17,10 +17,10 @@ static void build_display_grid(game_t *g, int grid[FIELD_HEIGHT][FIELD_WIDTH])
             int fx = p->x + x;
             int fy = p->y + y;
             int gy = g->ghost_y + y;
-            if (fx >= 0 && fx < FIELD_WIDTH && fy >= 0 && fy < FIELD_HEIGHT)
-                grid[fy][fx] = p->type + 1;
             if (fx >= 0 && fx < FIELD_WIDTH && gy >= 0 && gy < FIELD_HEIGHT)
                 grid[gy][fx] = -1;
+            if (fx >= 0 && fx < FIELD_WIDTH && fy >= 0 && fy < FIELD_HEIGHT)
+                grid[fy][fx] = p->type + 1;
         }
     }
 }
