@@ -17,6 +17,7 @@ typedef struct {
 
 typedef struct {
     long score;
+    long high_score;
     int cells[FIELD_HEIGHT][FIELD_WIDTH]; /* 0 - пусто, >0 - тип фигуры + 1 */
     piece_t current;
     piece_t next;

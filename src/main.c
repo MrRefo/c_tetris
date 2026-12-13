@@ -4,6 +4,7 @@
 #include "terminal.h"
 #include "game.h"
 #include "render.h"
+#include "save.h"
 #define TICK_MS 16
 
 static long timespec_diff_ms(struct timespec *a, struct timespec *b)
@@ -32,6 +33,7 @@ int main(void)
     srand((unsigned int)time(NULL));
     terminal_enable_raw_mode();
     game_init(&g);
+    g.high_score = load_score();
     clock_gettime(CLOCK_MONOTONIC, &last_tick);
     int drop_interval = 500;
 
@@ -54,6 +56,9 @@ int main(void)
         render_draw(&g);
         struct timespec sleep_time = { 0, TICK_MS * 1000000L };
         nanosleep(&sleep_time, NULL);
+    }
+    if  (g.high_score < g.score) {
+        save_score(&g);
     }
     terminal_disable_raw_mode();
     return 0;
